@@ -1,0 +1,10 @@
+# Preserve exact bytes so SHA256SUMS and manifest.json verify identically on Linux, macOS, and Windows.
+* text=auto eol=lf
+work_v1/prompts/** binary
+work_v1_long/prompts/** binary
+work_v1/sources/** binary
+work_v1/given/** binary
+work_v1/manifest.json binary
+work_v1_long/manifest.json binary
+work_v1/SHA256SUMS binary
+work_v1_long/SHA256SUMS binary
