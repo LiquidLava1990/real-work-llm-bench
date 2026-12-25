@@ -1,0 +1,16 @@
+{
+ "job": "pool_inside_frame",
+ "kind": "cpp_fault",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From worker_pool.cpp (the parts involved; the rest is unchanged):\n```cpp\nbool inside(const WorkerPool* pool) noexcept {\n    for (const InsideFrame* f = t_inside; f != nullptr; f = f->up) {\n        if (f->pool == pool) return true;\n    }\n    return false;\n}\n\nclass Enter {\npublic:\n    explicit Enter(const WorkerPool* pool) noexcept : frame_{pool, t_inside} { t_inside = &frame_; }\n    ~Enter() {}\n    Enter(const Enter&)            = delete;\n    Enter& operator=(const Enter&) = delete;\n\nprivate:\n    InsideFrame frame_;\n};\n\nvoid WorkerPool::run_share(const Job& job, uint32_t share) noexcept {\n    const uint32_t begin = static_cast<uint32_t>((uint64_t(job.chunks) * share) / job.shares);\n    const uint32_t end   = static_cast<uint32_t>((uint64_t(job.chunks) * (share + 1u)) / job.shares);\n    try {\n        const Enter worker(this);\n        job.fn.call(job.fn.ctx, share, begin, end);\n    } catch (...) {\n        const std::lock_guard<std::mutex> lock(mu_);\n        if (!error_) error_ = std::current_exception();\n    }\n    if (done_.fetch_add(1u, std::memory_order_acq_rel) + 1u == job.shares) {\n        const std::lock_guard<std::mutex> lock(mu_);  // the caller tests done_ under mu_: no missed notify\n        done_cv_.notify_all();\n    }\n}\n```\n\nTest run under -fsanitize=address (it fails):\n```\n==ERROR: AddressSanitizer: stack-use-after-return on address 0x7e587fb09120 at pc 0x566dc23b792c bp 0x7ffc7d132e90 sp 0x7ffc7d132e80\nREAD of size 8 at 0x7e587fb09120 thread T0\n    #0 0x566dc23b792b in inside /w/worker_pool.cpp:24\n    #1 0x566dc23b792b in banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef) /w/worker_pool.cpp:65\n    #2 0x566dc23c80ed in run<(anonymous namespace)::one_run<banz::core::WorkerPool>(banz::core::WorkerPool&, uint32_t, uint64_t)::<lambda(uint32_t, uint32_t, uint32_t)> > banz/core/worker_pool.hpp:61\n    #3 0x566dc23c80ed in one_run<banz::core::WorkerPool> /w/test.cpp:53\n    #4 0x566dc23cfd7c in check_inline_and_turns /w/test.cpp:186\n    #5 0x566dc23d9923 in main /w/test.cpp:407\n    #6 0x7e5881aaa1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58\n```\n\nAddressSanitizer stops our worker pool test. Find the cause and fix it. Reply with the cause, then every function or class you change, each whole, in one ```cpp block (unchanged ones left out)."
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+work_v1: real coding agent work for every engine compared (PLAN.md 3a points 7 and 8; LAW prompts=work_v1).
+Never edit this set: a change is a new version (work_v2).
+
+What it is
+24 different jobs at each length (0k5 about 0.5K tokens, 4k about 4K; first cut, longer lengths come in work_v2),
+so 24 chats never share one. Content is our own server trees only (engine tools and C++, our lane tools and logs),
+copied to sources/ at pinned commits and scanned for keys, passwords, tokens, person names, mail and host addresses
+(TAKEN.tsv lists every file, its sha256 and origin). Lengths come from real content (more of the real tree), measured
+with the DeepSeek V4.1 tokenizer (manifest.json "tokens").
+Kinds: fix_cross (the cause sits in another function than the failing test), test_repair, tooluse (Claude Code tool
+chat: tools, tool calls, tool results), cpp_fault (race or memory fault in our worker pool, judged under TSan or ASan),
+write_tests (judged by planted faults the tests must catch), spec (conflicting rulings settled in code), sql (several
+tables with traps, judged on hidden databases), review, log, design (judged by the points the answer must name).
+18 of 24 are judged by running the answer in a docker box without network (wv_judge.py). PROOF.tsv: for every job
+the reference answer passes its check and a planted plausible wrong answer fails it.
+
+Files
+prompts/<length>/<job>.json   messages (and tools) exactly as sent; SHA256SUMS covers them (sha256sum -c SHA256SUMS)
+manifest.json                 job order per length, kind, judge, prompt tokens, sha256 of messages plus tools
+given/                        the failing runs the fix prompts show; sources/ the real files; TAKEN.tsv; PROOF.tsv
+work_client.py                the client every lane imports; wv_*.py the jobs, kits, judge and build
+
+Use
+  import sys; sys.path.insert(0, "/mnt/data2/Deletable Test/speed4-core/catalog_tokens/work_v1")
+  import work_client as wc
+  cases = wc.load_cases("4k")       # refuses a prompt whose sha256 is not the manifest's
+  rep = wc.run(base, "4k", cases, counts=(1, 2, 4, 8, 12, 16), rounds=1, max_tokens=1500, places=24,
+               context=131072, label="ours", judge=wc.box_judge)
+  wc.compare([rep_a, rep_b])       # stops (Mismatch) when two engines saw another prompt sha256 or token count
+CLI: python3 -I work_client.py run <base url> <length> <label> <out.json> [--counts 1,2,4,8,12,16,24] [--rounds 1]
+     [--max-tokens 1500] [--places 24] [--context 131072] [--no-judge];  python3 -I work_client.py compare a.json b.json
+Every request: same messages, same order, greedy (temperature 0), reasoning_effort high, max_tokens 1500.
+Count n sends the first n jobs of the length at once. Per cell: total tok/s, slowest chat, first word time of the
+first, middle and last chat, words a step, right answers, and per chat the prompt sha256 and the prompt tokens the
+engine reported. A count over the engine's places or a prompt over its context is written as a missing cell.
+Rebuild (new version only): <python with tokenizers> -I wv_build.py 0k5 4k; tests: python3 -m pytest -q

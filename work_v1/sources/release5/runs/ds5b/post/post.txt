@@ -1,0 +1,14 @@
+post_ds5b.sh, first run 22:09 to 22:10 PM ET against live ds5b (copied from the console; speed_client.out was
+overwritten by a mistaken second run at 22:1x while live was stopped by ht2)
+answer right: 391
+answer right: Canberra
+speed_client cold read {'prompt_tokens': 34562, 'read_s': 10.666}
+speed_client 1 chat: tokens 216, tokens_a_step 1.01, ttft 0.098 s, tps 102.1, text_sha c869901c6628d67c
+speed_client 2 chats: "a chat wrote nothing" (ht2, the queue's next line, stopped live at 22:10:18 PM ET: its session.out
+  22:10:19 "settled: banz-f1-dsv41-tp4-a stopped"); 4 and 8 chats not reached
+start log fault lines: 0; overflow warnings: 0
+ECC: all 8 cards 0 uncorrected, 0 corrected
+settings: 39 in rc.env, 0 missing; TPC_DIR=/mnt/fastmodels/banz-f1/releases/ds5b-20261223/tpc_elfs
+frozen control fits: image, command, mounts and name equal the ds4a dump
+live_back.sh, live_guard2.sh, boot_room.sh name no release (follow banz-f1-dsv41-tp4-a)
+kernel log: 84 "Cannot allocate device memory" lines at the start (22:05 to 22:10), 72 at ds5a's start (18:40 to 18:46)

@@ -1,0 +1,25 @@
+job	kind	judge	reference	planted wrong
+sse_tool_input	fix_cross	run	pass	fails
+lever_release_order	fix_cross	run	pass	fails
+tick_wrap_order	fix_cross	run	pass	fails
+chain_explicit_slot	fix_cross	run	pass	fails
+chain_strided_rows	fix_cross	run	pass	fails
+tests_model_names	write_tests	run	pass	fails
+tests_sse_check	write_tests	run	pass	fails
+tests_tick_breakdown	write_tests	run	pass	fails
+sse_two_choices	test_repair	run	pass	fails
+lever_env_forms	test_repair	run	pass	fails
+tool_model_name_path	tooluse	run	pass	fails
+tool_openai_calls	tooluse	run	pass	fails
+pool_job_race	cpp_fault	run	pass	fails
+pool_inside_frame	cpp_fault	run	pass	fails
+spec_law_counts	spec	run	pass	fails
+spec_curve_r1	spec	run	pass	fails
+sql_law_table	sql	run	pass	fails
+sql_lever_in_force	sql	run	pass	fails
+review_curve_judge	review	keys	pass	fails
+review_engram_holder	review	keys	pass	fails
+log_allreduce_hang	log	keys	pass	fails
+log_cold_prefill	log	keys	pass	fails
+design_engram_room	design	keys	pass	fails
+design_spill_check	design	keys	pass	fails

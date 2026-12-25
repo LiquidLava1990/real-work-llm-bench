@@ -1,0 +1,51 @@
+{
+ "_doc": "Tensor args each TPC kernel writes, derived by tools/tensor_stores.py from main and every helper it calls (st_tnsr targets to a fixpoint, all preprocessor branches read, so never fewer writes than the ELF has; source given). A kernel or mode not listed is UNKNOWN in chain_hazard_check.py, never fine. Unpack: the w3 output (arg 7) counts as written in every mode (dual mode writes it). Gather kernel srfs: s0 mode, s4 flags.",
+ "banz_dsv4_mxfp4_unpack_sram_f8_slut": {"writes": [2, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_slut.c:118"},
+ "banz_dsv4_mxfp4_unpack_sram_f8_slut_lu": {"writes": [2, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_slut.c:118 (SLUT_LU, same main)"},
+ "banz_dsv4_mxfp4_unpack_sram_f8_slut_ccv": {"writes": [2, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_slut.c:118 (SLUT_CC_VEC, same main)"},
+ "banz_dsv4_mxfp4_unpack_sram_f8_a2": {"writes": [2, 3, 4, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_a2.c:228 (also t_c_code, t_c_scale)"},
+ "banz_dsv4_mxfp4_unpack_sram_f8_fast": {"writes": [2, 3, 4, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_fast.c:280 (also t_c_code, t_c_scale)"},
+ "banz_dsv4_mxfp4_unpack_sram_f8_fast_swz": {"writes": [2, 3, 4, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_fast_swz.c:244 (also t_c_code, t_c_scale)"},
+ "banz_dsv4_mxfp4_unpack_sram_f8_pc": {"writes": [2, 3, 4, 7], "source": "kernels/src/banz_dsv4_mxfp4_unpack_sram_f8_pc.c:674 (also t_c_code, t_c_scale)"},
+ "banz_dsv4_swiglu_q32_bf16": {"writes": [2], "source": "kernels/src/banz_dsv4_swiglu_q32_bf16.c:335 (out)"},
+ "banz_dsv4_bf16_to_f8_row": {"writes": [1, 2], "source": "kernels/src/banz_dsv4_bf16_to_f8_row.c:473 (t_out; t_row_scale via f8r_quant_row :253 and f8r_rescale_q32_rows :436)"},
+ "banz_dsv4_bf16_to_f8_row_kperm": {"writes": [1, 2], "source": "kernels/src/banz_dsv4_bf16_to_f8_row.c:473 (F8R_KPERM, same main)"},
+ "banz_moe_mme_ops_bf16": {"source": "kernels/src/banz_moe_mme_ops_bf16.c main :1272", "rules": [
+  {"when": {"s0": 0, "s4&2": 0}, "writes": [3, 4], "source": "moe_gather_u8 :246 x_bkt, slot_sc_out"},
+  {"when": {"s0": 0, "s4&2": 2}, "writes": [3, 4, 5], "source": "moe_quant_or_swiglu :337 t3, t4, t5"},
+  {"when": {"s0": 3}, "writes": [3, 4, 5], "source": "moe_quant_or_swiglu :337 t3, t4, t5"},
+  {"when": {"s0": 1}, "writes": [2], "source": "moe_mode1_dequant_sram :636 dst_bf16"},
+  {"when": {"s0": 2}, "writes": [4], "source": "moe_mode2_partial_accum :738 out_bf16"},
+  {"when": {"s0": 4}, "writes": [4], "source": "moe_mode4_scatter_add :914 out_bf16"},
+  {"when": {"s0": 6}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049 t3, t4"},
+  {"when": {"s0": 7}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049 t3, t4"},
+  {"when": {}, "writes": [], "source": "main dispatches no other mode (mode 5 repair only under BANZ_MOE_REPAIR_MASK, built into banz_moe_device_gu alone, CMakeLists.txt:226)"}
+ ]},
+ "banz_moe_mme_ops_kperm_bf16": {"source": "kernels/src/banz_moe_mme_ops_bf16.c main :1272 (BANZ_MOE_KPERM, same modes)", "rules": [
+  {"when": {"s0": 0, "s4&2": 0}, "writes": [3, 4], "source": "moe_gather_u8 :246"},
+  {"when": {"s0": 0, "s4&2": 2}, "writes": [3, 4, 5], "source": "moe_quant_or_swiglu :337"},
+  {"when": {"s0": 3}, "writes": [3, 4, 5], "source": "moe_quant_or_swiglu :337"},
+  {"when": {"s0": 1}, "writes": [2], "source": "moe_mode1_dequant_sram :636"},
+  {"when": {"s0": 2}, "writes": [4], "source": "moe_mode2_partial_accum :738"},
+  {"when": {"s0": 4}, "writes": [4], "source": "moe_mode4_scatter_add :914"},
+  {"when": {"s0": 6}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049"},
+  {"when": {"s0": 7}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049"},
+  {"when": {}, "writes": [], "source": "main dispatches no other mode"}
+ ]},
+ "banz_dsv41_cm_mid_ahead_bf16": {"source": "kernels/src/banz_moe_mme_ops_bf16.c main :1272 under BANZ_MOE_MID_AHEAD: mode 6 only, every other mode returns without a write", "rules": [
+  {"when": {"s0": 6}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049 t3, t4"},
+  {"when": {}, "writes": [], "source": "returns without a write"}
+ ]},
+ "banz_dsv41_cm_mid_ahead_kperm_bf16": {"source": "as banz_dsv41_cm_mid_ahead_bf16 (BANZ_MOE_KPERM)", "rules": [
+  {"when": {"s0": 6}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049"},
+  {"when": {}, "writes": [], "source": "returns without a write"}
+ ]},
+ "banz_dsv41_cm_mid_inline_bf16": {"source": "as banz_dsv41_cm_mid_ahead_bf16 (BANZ_MOE_MID_AHEAD 2)", "rules": [
+  {"when": {"s0": 6}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049"},
+  {"when": {}, "writes": [], "source": "returns without a write"}
+ ]},
+ "banz_dsv41_cm_mid_inline_kperm_bf16": {"source": "as banz_dsv41_cm_mid_inline_bf16 (BANZ_MOE_KPERM)", "rules": [
+  {"when": {"s0": 6}, "writes": [3, 4], "source": "moe_mode67_fused_f8 :1049"},
+  {"when": {}, "writes": [], "source": "returns without a write"}
+ ]}
+}

@@ -1,0 +1,27 @@
+F
+=================================== FAILURES ===================================
+_________________________ EnvFileTests.test_env_lines __________________________
+tools/test_lever_register.py:187: in test_env_lines
+    self.assertEqual(reg.parse_env_text(text), {"BANZ_B": "2", "BANZ_C": "x y", "BANZ_D": "on", "BANZ_E": "7",
+E   AssertionError: {'BANZ_A': '3', 'BANZ_B': '2', 'BANZ_C': 'x y', [46 chars]a b'} != {'BANZ_B': '2', 'BANZ_C': 'x y', 'BANZ_D': 'on',[51 chars]a b'}
+E   - {'BANZ_A': '3',
+E   -  'BANZ_B': '2',
+E   ? ^
+E   
+E   + {'BANZ_B': '2',
+E   ? ^
+E   
+E      'BANZ_C': 'x y',
+E      'BANZ_D': 'on',
+E   +  'BANZ_E': '7',
+E   -  'BANZ_F': '"keep',
+E   ?             -
+E   
+E   +  'BANZ_F': 'keep #this',
+E   ?                 ++++++
+E   
+E      'BANZ_G': 'a b'}
+=========================== short test summary info ============================
+FAILED tools/test_lever_register.py::EnvFileTests::test_env_lines - Assertion...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.04s

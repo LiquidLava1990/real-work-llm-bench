@@ -1,0 +1,29 @@
+..F
+=================================== FAILURES ===================================
+__________________________ test_tool_input_in_pieces ___________________________
+tools/dsv41_serve/sse_check.py:48: in _json
+    return json.loads(data)
+           ^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/decoder.py:340: in decode
+    raise JSONDecodeError("Extra data", s, end)
+E   json.decoder.JSONDecodeError: Extra data: line 1 column 8 (char 7)
+
+The above exception was the direct cause of the following exception:
+tools/dsv41_serve/test_report.py:21: in test_tool_input_in_pieces
+    res = check_anthropic(lines)
+          ^^^^^^^^^^^^^^^^^^^^^^
+tools/dsv41_serve/sse_check.py:104: in check_anthropic
+    _anthropic_event(res, blocks, name, _json(data, name))
+tools/dsv41_serve/sse_check.py:83: in _anthropic_event
+    res.tool_calls.append({"name": block.get("name"), "input": _json(block["input"] or "{}", "tool input")})
+                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/dsv41_serve/sse_check.py:50: in _json
+    raise StreamError("%s: data is not JSON: %r" % (where, data[:120])) from exc
+E   sse_check.StreamError: tool input: data is not JSON: '"lines": [160, 190]}'
+=========================== short test summary info ============================
+FAILED tools/dsv41_serve/test_report.py::test_tool_input_in_pieces - sse_chec...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.07s

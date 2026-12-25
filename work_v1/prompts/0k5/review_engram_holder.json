@@ -1,0 +1,16 @@
+{
+ "job": "review_engram_holder",
+ "kind": "review",
+ "judge": "keys",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "Diff of release5 engram_shared_hold.py, a new file, the parts under review (+ added, - removed, a space after the mark):\n```diff\n--- /dev/null\n+++ b/engram_shared_hold.py\n@@ -0,0 +28,1 @@\n+ PAGEMAP_CHUNK = 1 << 20  # pagemap entries a read (8 MiB)\n@@ -0,0 +30,3 @@\n+ # pagemap entry top byte: bit 63 present (0x80), 61 file page (0x20), 56 mapped by this process alone (0x01)\n+ SHARED_TOP = bytes(1 if b & 0xA1 == 0xA1 else 0 for b in range(256))\n+ PRESENT_TOP = bytes(1 if b & 0x80 else 0 for b in range(256))\n@@ -0,0 +48,3 @@\n+ def shared_pages(top: bytes) -> int:\n+     \"\"\"Pagemap top bytes of present file pages that another process maps too.\"\"\"\n+     return top.translate(SHARED_TOP).count(1)\n@@ -0,0 +67,15 @@\n+ def pagemap_shared(base: int, npages: int) -> int | None:\n+     \"\"\"Pages of [base, base + npages pages) present and mapped elsewhere too; None when pagemap shows nothing present.\"\"\"\n+     first, shared, present = base // PAGE, 0, 0\n+     fd = os.open(\"/proc/self/pagemap\", os.O_RDONLY)\n+     try:\n+         for off in range(0, npages, PAGEMAP_CHUNK):\n+             n = min(PAGEMAP_CHUNK, npages - off)\n+             raw = os.pread(fd, n * 8, first + off * 8)\n+             if len(raw) != n * 8:\n+                 return None\n+             shared += shared_pages(raw[7::8])\n+             present += raw[7::8].translate(PRESENT_TOP).count(1)\n+     finally:\n+         os.close(fd)\n+     return shared if present else None\n@@ -0,0 +120,13 @@\n+ def check(path: str, floor: int, available: int, mlocked: int) -> None:\n+     \"\"\"Refuses (ER.Refused) when locking `path` would leave less than `floor` of MemAvailable, counting only the pages\n+     not yet locked by another holder (all of them when that cannot be told).\"\"\"\n+     if not os.path.isfile(path) or os.path.getsize(path) == 0:\n+         raise ER.Refused(\"table %s is missing or empty\" % path)\n+     size = os.path.getsize(path)\n+     seen = locked_elsewhere(path, size)\n+     told = seen is not None\n+     held = seen if told else 0\n+     ER.log(\"%s; counting %.1f of %.1f GiB against the floor\" % (\n+         \"%.1f GiB of the table already locked by another holder\" % (held / ER.GIB) if told\n+         else \"pages held by another holder cannot be told (strict check)\", (size - held) / ER.GIB, size / ER.GIB))\n+     ER.check_room(size - held, available, floor, size)\n```\n\nReview this diff of ours. Name every real fault (wrong result, lost guard, leak, crash); style points and harmless oddities are not faults. End with a line RESULT, then one line per fault:\nFAULT: <function or name> | <line in the new file> | <the fault> | <the fix>"
+  }
+ ]
+}

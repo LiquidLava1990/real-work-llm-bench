@@ -1,0 +1,16 @@
+{
+ "job": "review_curve_judge",
+ "kind": "review",
+ "judge": "keys",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "Diff of release5 rel5_speedjudge.py, two of the added parts (+ added, - removed, a space after the mark):\n```diff\n--- a/rel5_speedjudge.py\n+++ b/rel5_speedjudge.py\n@@ +54,8 @@\n+ def read_rulings(path: pathlib.Path = RULINGS) -> list[Ruling]:\n+     if not path.is_file():\n+         return []\n+     rows = [line.split(\"\\t\") for line in path.read_text(encoding=\"utf-8\").splitlines() if line.strip() and not line.startswith(\"#\")]\n+     bad = [r for r in rows if len(r) != 5]\n+     if bad:\n+         raise SystemExit(f\"{path}: want release, chats, reason, who, date a row; got {bad[0]}\")\n+     return [Ruling(*r) for r in rows]\n@@ +168,27 @@\n+ def curve_line(n: int, live: float | None, new: float | None, ruling: Ruling | None) -> tuple[str, bool]:\n+     \"\"\"One count's line and whether it refuses the release.\"\"\"\n+     if live is None:\n+         return f\"{n} chats: live none, new {new} (first baseline)\", False\n+     if new is None:\n+         return f\"{n} chats: no number of the release\", True\n+     loss = (live - new) / live\n+     line = f\"{n} chats: live {live}, new {new} ({-loss * 100:+.1f} percent)\"\n+     if loss <= CURVE_LIMIT:\n+         return line, False\n+     if ruling:\n+         return f\"{line} ruled: {ruling.reason} ({ruling.who}, {ruling.date})\", False\n+     return f\"{line} REFUSED (over 3 percent, no ruling)\", True\n+ \n+ \n+ def curve_judge(folder: pathlib.Path, live_tag: str, release: str, rulings: list[Ruling]) -> tuple[str, list[str]]:\n+     \"\"\"All seven counts of a curve release against the live arm of the same speed session.\"\"\"\n+     def rounds(tag: str) -> list[dict]:\n+         return [json.loads(p.read_text(encoding=\"utf-8\")) for p in sorted(folder.glob(f\"{tag}_4000_r*.json\"))]\n+     live, new = rounds(live_tag), rounds(AFTER)\n+     named = {r.chats: r for r in rulings}\n+     lines, refused = [], False\n+     for n in rel5_curve.COUNTS:\n+         line, bad = curve_line(n, rel5.chat_tps(live, n), rel5.chat_tps(new, n), named.get(n))\n+         lines.append(line)\n+         refused |= bad\n+     return (\"FAIL\" if refused else \"PASS\"), lines\n```\n\nUsed by it:\n```\nRuling: a frozen dataclass (release: str, chats: int, reason: str, who: str, date: str). CURVE_LIMIT = 0.03. rel5.chat_tps(docs, chats): the median tok/s at that chat count over the rounds, None when none has one. rel5_curve.COUNTS = (1, 2, 4, 8, 12, 16, 24); live (8 places) has no number past 8.\n```\n\nReview this diff of ours. Name every real fault (wrong result, lost guard, leak, crash); style points and harmless oddities are not faults. End with a line RESULT, then one line per fault:\nFAULT: <function or name> | <line in the new file> | <the fault> | <the fix>"
+  }
+ ]
+}

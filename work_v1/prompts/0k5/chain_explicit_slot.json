@@ -1,0 +1,16 @@
+{
+ "job": "chain_explicit_slot",
+ "kind": "fix_cross",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From tools/chain_hazard_check.py (the functions involved; the rest of the file is unchanged):\n```python\ndef signal_bit(op: dict) -> int:\n    if op.get(\"explicit\"):\n        return 1 << int(op.get(\"slot\", 0))\n    return 1 if tpc_engine(op) else 1 << 16\n\n\ndef wait_mask(op: dict) -> int:\n    return int(op.get(\"mask\", 0)) if op.get(\"explicit\") else WAIT_MASK[op.get(\"wait\", \"all\")]\n```\n\ntests/test_report.py (the failing test):\n```python\nimport pathlib\nimport subprocess\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / \"tools\"))\nimport chain_hazard_check as ch\n\nTABLE = {\"0x1000\": {\"name\": \"unpack\", \"writes\": [1]}}\n\n\ndef explicit(eng, slot, mask, ranges):\n    op = {\"eng\": eng, \"explicit\": True, \"slot\": slot, \"mask\": mask, \"signal\": True, \"ranges\": ranges}\n    return op | ({\"kernel\": \"0x1000\"} if eng == \"tpc\" else {})\n\n\ndef tpc_rw(src, dst):\n    return [{\"lo\": src[0], \"hi\": src[1], \"arg\": 0, \"use\": \"?\", \"exact\": True},\n            {\"lo\": dst[0], \"hi\": dst[1], \"arg\": 1, \"use\": \"?\", \"exact\": True}]\n\n\ndef mme_w(dst):\n    return [{\"lo\": 0, \"hi\": 100, \"use\": \"r\", \"exact\": True}, {\"lo\": dst[0], \"hi\": dst[1], \"use\": \"w\", \"exact\": True}]\n\n\ndef verdict(*ops):\n    return ch.check_chain({\"chain\": 7, \"sob_reset\": True, \"ops\": list(ops)}, TABLE).verdict\n\n\ndef test_explicit_mme_slot_orders_its_reader():\n    \"\"\"MME op on explicit SOB slot 2 writes [300, 400); the TPC reader waits on exactly that MME slot.\"\"\"\n    assert verdict(explicit(\"mme\", 2, 0, mme_w((300, 400))), explicit(\"tpc\", 0, 1 << 18, tpc_rw((300, 400), (500, 600)))) == \"PASS\"\n```\n\nTest run (it fails):\n```\ntests/test_report.py:31: in test_explicit_mme_slot_orders_its_reader\nE   AssertionError: assert 'FAIL' == 'PASS'\nE     \nE     - PASS\nE     + FAIL\nFAILED tests/test_report.py::test_explicit_mme_slot_orders_its_reader - Asser...\n```\n\nOur offline hazard check of recorded chains gives a wrong verdict on this chain. The test is right. Find the real cause and fix it there, without breaking the module's own suite (tests/test_chain_hazard_check.py). Reply with the cause, then every function you change, each whole, in one ```python block (unchanged functions left out)."
+  }
+ ]
+}

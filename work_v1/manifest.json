@@ -1,0 +1,346 @@
+{
+ "set": "work_v1",
+ "tokenizer": "/mnt/data2/models/DeepSeek-V4.1-Flash-1214/tokenizer.json",
+ "lengths": {
+  "0k5": [
+   {
+    "job": "sse_tool_input",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 976,
+    "sha256": "cb5ed345211266429054c3910460714ac803254abf38d544e462676fb16fa1c1"
+   },
+   {
+    "job": "lever_release_order",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 526,
+    "sha256": "08c9da15749b1b07b39918a66d66cdac5de803ce09b11ef67f0b6c3ddad6288f"
+   },
+   {
+    "job": "tick_wrap_order",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 661,
+    "sha256": "30b891738a960ee27752402e6dafad9ba6d1cf7a924915c53df40aec32dfe7d4"
+   },
+   {
+    "job": "chain_explicit_slot",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 776,
+    "sha256": "de4e625cb8ba9fe199ca71304553063bba965bfdc8353701cf6d365fec17c937"
+   },
+   {
+    "job": "chain_strided_rows",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 877,
+    "sha256": "7a9d4fbec0a2558ddf083192d5aabea54433a6303f5a2a0853639913d57ffded"
+   },
+   {
+    "job": "tests_model_names",
+    "kind": "write_tests",
+    "judge": "run",
+    "tokens": 844,
+    "sha256": "d5dec53dcf76c1e81d3fc59a56bddfae507ada885b3b176263627e0756bdce1a"
+   },
+   {
+    "job": "tests_sse_check",
+    "kind": "write_tests",
+    "judge": "run",
+    "tokens": 860,
+    "sha256": "45d0809b7d019a2f96c2c1a0c2ad9b972f28b3061bc7be39d35d033ff0f35585"
+   },
+   {
+    "job": "tests_tick_breakdown",
+    "kind": "write_tests",
+    "judge": "run",
+    "tokens": 877,
+    "sha256": "1499a562489a589c7b15a1d1cc8a215a4636247fc5326bfda93963f316be5c0b"
+   },
+   {
+    "job": "sse_two_choices",
+    "kind": "test_repair",
+    "judge": "run",
+    "tokens": 1019,
+    "sha256": "8c85c6c78aa9b2f9eeb2d1234683e596426f1085748edfaf5f62444d2defc273"
+   },
+   {
+    "job": "lever_env_forms",
+    "kind": "test_repair",
+    "judge": "run",
+    "tokens": 667,
+    "sha256": "b7c721f87ff5fd3d72fb45976d4050a01ca7cd02f6ed2c9f84607762c89bd69b"
+   },
+   {
+    "job": "tool_model_name_path",
+    "kind": "tooluse",
+    "judge": "run",
+    "tokens": 816,
+    "sha256": "dca0761e084f4da6ab4b7b23ee445b037656cab5f2bca17b38528a688d9b681d"
+   },
+   {
+    "job": "tool_openai_calls",
+    "kind": "tooluse",
+    "judge": "run",
+    "tokens": 1252,
+    "sha256": "6933dd0d9f35af7405d204ce3a03c97053f1c380b1d7c6cfc73d379075d0f658"
+   },
+   {
+    "job": "pool_job_race",
+    "kind": "cpp_fault",
+    "judge": "run",
+    "tokens": 972,
+    "sha256": "485dc167356636ba92d655158579f38b3430197ea4238ac3ccecdc8c55492184"
+   },
+   {
+    "job": "pool_inside_frame",
+    "kind": "cpp_fault",
+    "judge": "run",
+    "tokens": 848,
+    "sha256": "5f303d04a1128fde2b87bc7a397383ff35c1de1111c00a52c0bf6a36eb3bf8af"
+   },
+   {
+    "job": "spec_law_counts",
+    "kind": "spec",
+    "judge": "run",
+    "tokens": 947,
+    "sha256": "beeced1429171e2c2ef5c5ab2f203cc569f722a98a037675076b7756495fd66c"
+   },
+   {
+    "job": "spec_curve_r1",
+    "kind": "spec",
+    "judge": "run",
+    "tokens": 897,
+    "sha256": "e2d3ccd080f5a76843ed7ae6d1c354fa9fc08226a82dc43a746183b15353014c"
+   },
+   {
+    "job": "sql_law_table",
+    "kind": "sql",
+    "judge": "run",
+    "tokens": 592,
+    "sha256": "a27e80e278dec5852ac9cc3d1844f8ec322a643c71f4bb52067b149fc1b9b2e7"
+   },
+   {
+    "job": "sql_lever_in_force",
+    "kind": "sql",
+    "judge": "run",
+    "tokens": 578,
+    "sha256": "403d18e2103885af4256e4f947a60acfd8b6ff46faaae53dd03fa26db0d085d7"
+   },
+   {
+    "job": "review_curve_judge",
+    "kind": "review",
+    "judge": "keys",
+    "tokens": 911,
+    "sha256": "3f558cbd76b600145cf612965f395a0d3543bb2d49c1ff275df8ecf3eec420d0"
+   },
+   {
+    "job": "review_engram_holder",
+    "kind": "review",
+    "judge": "keys",
+    "tokens": 906,
+    "sha256": "b75d36d51fbef89fc4f613d13d7f54495d94f216f67570769f776d2b7079f492"
+   },
+   {
+    "job": "log_allreduce_hang",
+    "kind": "log",
+    "judge": "keys",
+    "tokens": 846,
+    "sha256": "60e92281ebe6eda745ad76e2c0b408e7e1470993f7cce5b5c1fb519d88d6bc7d"
+   },
+   {
+    "job": "log_cold_prefill",
+    "kind": "log",
+    "judge": "keys",
+    "tokens": 926,
+    "sha256": "047b6077df80657ea15572ed3464a06211dbbd8c701fa8031b8ed0c0cd9ae9b0"
+   },
+   {
+    "job": "design_engram_room",
+    "kind": "design",
+    "judge": "keys",
+    "tokens": 523,
+    "sha256": "ec9b7dc26916a825e834818b408e350b603d0a4b9af4bd146ff8647d6d260f10"
+   },
+   {
+    "job": "design_spill_check",
+    "kind": "design",
+    "judge": "keys",
+    "tokens": 526,
+    "sha256": "fd85e977e25974fea705f57a840d4be848cf1c33fc8573191bb9fd8e542f2dbd"
+   }
+  ],
+  "4k": [
+   {
+    "job": "sse_tool_input",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 3581,
+    "sha256": "bda9a5a36a49a95829bdc01d265a81317948301f14bbe4f180446c9e9df309ce"
+   },
+   {
+    "job": "lever_release_order",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 4273,
+    "sha256": "3c6442ffb39cb7b9c039a65e57aa5bcfa55557b3f9d17fbbb197730cef8d410f"
+   },
+   {
+    "job": "tick_wrap_order",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 3770,
+    "sha256": "303d25f08e3156451adb7cd2b33c165317242d351f03aa9481f387f188fb2c05"
+   },
+   {
+    "job": "chain_explicit_slot",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 4224,
+    "sha256": "9ddb475cc2b5ce4515850800acd88a0773caa45a38d0805a0d8f93286b95e7ca"
+   },
+   {
+    "job": "chain_strided_rows",
+    "kind": "fix_cross",
+    "judge": "run",
+    "tokens": 4089,
+    "sha256": "2860764790333196ec6d4915c0039e51bba005a9d5889b7847e077ac8dbb738a"
+   },
+   {
+    "job": "tests_model_names",
+    "kind": "write_tests",
+    "judge": "run",
+    "tokens": 4279,
+    "sha256": "b8dd0d42fb51018b257cca4c15a40929e3f9a7d85abe4b97f0de1a73d2f56597"
+   },
+   {
+    "job": "tests_sse_check",
+    "kind": "write_tests",
+    "judge": "run",
+    "tokens": 4184,
+    "sha256": "21013350ac9c4a48730c61c520e9612eb9a93553a46088cc1a4125028a4b1de1"
+   },
+   {
+    "job": "tests_tick_breakdown",
+    "kind": "write_tests",
+    "judge": "run",
+    "tokens": 4288,
+    "sha256": "575e7a57629c0d02ac4c45512c3bcc98fa14ec8b72d7dc131942f825ec3f33cf"
+   },
+   {
+    "job": "sse_two_choices",
+    "kind": "test_repair",
+    "judge": "run",
+    "tokens": 4104,
+    "sha256": "5c1922cfc0ef3c2b0bf8b44bab7b179560fb096de5bd4e59afd43941dd4e0cfb"
+   },
+   {
+    "job": "lever_env_forms",
+    "kind": "test_repair",
+    "judge": "run",
+    "tokens": 4233,
+    "sha256": "990e7c117941123b2a02d2d4e8c7470d02a39301bef59e1fbce0f7a6ea4927e5"
+   },
+   {
+    "job": "tool_model_name_path",
+    "kind": "tooluse",
+    "judge": "run",
+    "tokens": 3954,
+    "sha256": "c88a24f6d8f4cb8e08d739f3b4b5ae97e0eab99e02b1ad4b592573eab3ec782e"
+   },
+   {
+    "job": "tool_openai_calls",
+    "kind": "tooluse",
+    "judge": "run",
+    "tokens": 3816,
+    "sha256": "700a006198aa32054902858c3087af61d0b0f37e296e8329c59344b48e04e6de"
+   },
+   {
+    "job": "pool_job_race",
+    "kind": "cpp_fault",
+    "judge": "run",
+    "tokens": 4797,
+    "sha256": "0b2ca543ff2d7544afd20604ff27c1bbe6d4287b9425580bff95f6c29fe76c4c"
+   },
+   {
+    "job": "pool_inside_frame",
+    "kind": "cpp_fault",
+    "judge": "run",
+    "tokens": 4190,
+    "sha256": "d1524bd914d7bc5d1c88a7b2f67b4c6f1b8ca013290149555fbde7ef29888686"
+   },
+   {
+    "job": "spec_law_counts",
+    "kind": "spec",
+    "judge": "run",
+    "tokens": 3883,
+    "sha256": "42611ef4dfe7a16e3e4f3c426153a60d77b7e83737c522fa74820c4b9c78c9f2"
+   },
+   {
+    "job": "spec_curve_r1",
+    "kind": "spec",
+    "judge": "run",
+    "tokens": 4164,
+    "sha256": "e096d8c73d64407702ea19d9a14971f8d29e7663b5e72e61a7c91c6fe36297a0"
+   },
+   {
+    "job": "sql_law_table",
+    "kind": "sql",
+    "judge": "run",
+    "tokens": 3991,
+    "sha256": "d6391fa7e19d95f8b382032b264c194ac4c8271ce8694e376f52f15c1b3bf855"
+   },
+   {
+    "job": "sql_lever_in_force",
+    "kind": "sql",
+    "judge": "run",
+    "tokens": 4124,
+    "sha256": "aa59cee807ee03a778f9afa8751e96067b6c1e5bdf30e0e2fe02998b308ec6ef"
+   },
+   {
+    "job": "review_curve_judge",
+    "kind": "review",
+    "judge": "keys",
+    "tokens": 3463,
+    "sha256": "01468eb965edbb7a6349079bb6534560a5b7517ec431001b2296e75b8b134e34"
+   },
+   {
+    "job": "review_engram_holder",
+    "kind": "review",
+    "judge": "keys",
+    "tokens": 3683,
+    "sha256": "9b492beb8133e487e9905eee1fd44110d63f00905d47fe86e3caeaf425e9f36c"
+   },
+   {
+    "job": "log_allreduce_hang",
+    "kind": "log",
+    "judge": "keys",
+    "tokens": 3403,
+    "sha256": "c4a15eefd2f8b3ec8ad9bbfccde9c1d859429f45891b64761d2b01b064b30caf"
+   },
+   {
+    "job": "log_cold_prefill",
+    "kind": "log",
+    "judge": "keys",
+    "tokens": 4567,
+    "sha256": "5962d00fd2b8d69b59970f7da3d9db1d057ecd59616a0632e79210b2a8a950b9"
+   },
+   {
+    "job": "design_engram_room",
+    "kind": "design",
+    "judge": "keys",
+    "tokens": 3180,
+    "sha256": "466a4d174de7960371d6540ec16d51c95a60c3c354d0c68615a5ede1c6566ae5"
+   },
+   {
+    "job": "design_spill_check",
+    "kind": "design",
+    "judge": "keys",
+    "tokens": 3703,
+    "sha256": "e7ce48879d71680bb0c6d5de59e734f6a12fa8e707e2a7a2f9aa077927ef1a92"
+   }
+  ]
+ }
+}

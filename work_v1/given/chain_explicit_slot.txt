@@ -1,0 +1,13 @@
+F
+=================================== FAILURES ===================================
+___________________ test_explicit_mme_slot_orders_its_reader ___________________
+tests/test_report.py:31: in test_explicit_mme_slot_orders_its_reader
+    assert verdict(explicit("mme", 2, 0, mme_w((300, 400))), explicit("tpc", 0, 1 << 18, tpc_rw((300, 400), (500, 600)))) == "PASS"
+E   AssertionError: assert 'FAIL' == 'PASS'
+E     
+E     - PASS
+E     + FAIL
+=========================== short test summary info ============================
+FAILED tests/test_report.py::test_explicit_mme_slot_orders_its_reader - Asser...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.04s

@@ -1,0 +1,16 @@
+{
+ "job": "chain_strided_rows",
+ "kind": "fix_cross",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From tools/chain_hazard_check.py (the functions involved; the rest of the file is unchanged):\n```python\ndef rows_of(s: tuple) -> tuple:\n    \"\"\"(pitch, row bytes, rows) of a range: strided when it carries pitch and row and spans at least one row, else one\n    row of its whole length (never 0 rows: a range shorter than its row is read as dense, so it can still clash).\"\"\"\n    pitch, row = (s[4], s[5]) if len(s) > 5 else (0, 0)\n    if pitch <= 0 or row <= 0 or row >= pitch or s[1] - s[0] < row:\n        return 0, s[1] - s[0], 1\n    return pitch, row, (s[1] - s[0]) // pitch\n\n\ndef strided_meet(a: tuple, b: tuple) -> bool:\n    \"\"\"True when two ranges share a byte. Rows of a strided range: lo + k * pitch + [0, row). Two strided ranges with\n    different pitches meet whenever their hulls do (the check calls that not sure).\"\"\"\n    (pa, ra, na), (pb, rb, nb) = rows_of(a), rows_of(b)\n    if pa and pb and pa != pb:\n        return True\n    if not pa and not pb:\n        return True\n    if not pa:\n        a, b, (pa, ra, na), (pb, rb, nb) = b, a, (pb, rb, nb), (pa, ra, na)\n    d = b[0] - a[0]  # row k of a meets row j of b when -rb < d - (k - j) * pa < ra\n    lo_t, hi_t = -(nb - 1) if pb else 0, na - 1\n    first = max(lo_t, (d - ra) // pa + 1)\n    return first <= hi_t and d - first * pa > -rb\n```\n\ntests/test_report.py (the failing test):\n```python\nimport pathlib\nimport sys\n\nsys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / \"tools\"))\nimport chain_hazard_check as ch\n\n\ndef test_read_in_the_last_row_of_gate_is_a_raw():\n    \"\"\"Gate writes 8 half rows (pitch 8192, row 4096); a read inside its last row comes after it unordered.\"\"\"\n    gate = (0, 7 * 8192 + 4096, \"w\", True, 8192, 4096)\n    last_row_reader = (7 * 8192 + 100, 7 * 8192 + 200, \"r\", True, 0, 0)\n    assert ch.clash(gate, last_row_reader) == (\"RAW\", True)\n```\n\nTest run (it fails):\n```\ntests/test_report.py:12: in test_read_in_the_last_row_of_gate_is_a_raw\nE   AssertionError: assert ('', False) == ('RAW', True)\nE     \nE     At index 0 diff: '' != 'RAW'\nE     Use -v to get more diff\nFAILED tests/test_report.py::test_read_in_the_last_row_of_gate_is_a_raw - Ass...\n```\n\nOur offline hazard check of recorded chains gives a wrong verdict on this chain. The test is right. Find the real cause and fix it there, without breaking the module's own suite (tests/test_chain_hazard_check.py). Reply with the cause, then every function you change, each whole, in one ```python block (unchanged functions left out)."
+  }
+ ]
+}

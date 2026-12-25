@@ -1,0 +1,10 @@
+work_v1_long: the 24 work_v1 jobs at 14k, 40k and 121k tokens. Never edit: a change is a new version.
+Same jobs, questions, judges and reference answers as work_v1 (manifest base_sha256 names that set). Each prompt is
+the job's 4k prompt plus whole real files of our engine tree (commit 3c0aecd9db90, nearest folders first), its own
+files (no file serves two jobs of a length), the job's part at the start, middle or end (manifest "depth").
+Files with chat frame token text (<think>, <|...|>, begin of sentence) or any scan finding are left out (TAKEN.tsv).
+Bands with the chat frame: 13,000 to 15,000; 38,000 to 42,000; 118,000 to 124,000; prompt plus 1,500 answer tokens
+under 131,072. Token check (session2/tokcheck_work.py): every prompt equal token for token on both engines.
+Use: import work_client as wc (this folder's work_client.py loads work_v1's client and judges);
+     cases = wc.load_cases("40k", pathlib.Path("<this folder>")); judge with wc.box_judge as for work_v1.
+Build: <python with tokenizers> -I wv_long.py 14k 40k; then wv_long.py 121k (adds a length, keeps the others).

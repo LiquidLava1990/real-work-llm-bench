@@ -1,0 +1,4 @@
+# DeepSeek-V4.1-Flash with 24 chat places on four cards (owner ruling 12-23): laid over the next release's list once
+# the 16 and 24 place card sessions of af6666c6ba9b4f015 (p16, p24) pass; then state on. Server flag --max-context-tokens
+# 262144 goes into the release's ARGS.json with it. Its gate is the chat curve (rel5_curve, PLAN.md 3a).
+places24	wait	MAX_SEQS=24 KV_TOKENS=262144 BANZ_CORE_KV_POOL=1 BANZ_UNIFIED_KV_POOL=1 BANZ_DSV41_KV_POOL_TOKENS=1638400 BANZ_DSV41_MTP_FULL_SLOTS=24	waits for af6666c6ba9b4f015 p16 and p24 card sessions; web GW_CORE_KV_POOL_HOOK1, GW_DSV41_CORE_16_CHATS	24 chat places sharing 1,638,400 tokens of chat memory, one chat up to 262,144, draft slots for every place

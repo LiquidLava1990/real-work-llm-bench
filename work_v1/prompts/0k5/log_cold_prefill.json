@@ -1,0 +1,16 @@
+{
+ "job": "log_cold_prefill",
+ "kind": "log",
+ "judge": "keys",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "What we know:\n```\nThe server started with the decode buckets 8 to 96 prewarmed. The first long prompt, 8,048 tokens in four\nprefill chunks (2048, 2048, 2048, 1904 rows), waited about 8.6 s for its first word; a later one of 7,621 tokens\nabout 2.0 s. PROF_SL is one step's time split in ms (tot the whole step, exec the device run).\nCandidates:\nA) The device run of a 2048-row prefill chunk is slow.\nB) A one-time setup the first time the 2048-row bucket runs, counted in tbl.\nC) The FP8 MoE scale table built for the prefill (line 924).\nD) Attention waits for shared tiles (PROF_MA sh_wait: 49.6 and 50.4 ms on two lines of the first chunk).\nE) CompactMoE template fallbacks (PROF_CM_WAVE fallbacks=80, on every step).\n```\n\nrunner_ds8u_r3w.log, picked lines (line numbers of the file):\n```\n924| [INFO] dsv41 fp8_moe_mme: PoT per-channel scale table ready (layers=40, local_e=96, H=5120, I=2304, c_code=35.62 MiB, c_scale=142.50 MiB, total=178.12 MiB, init=220.7 ms)\n935| [PROF_SL] b=2048 rows=2048 tbl=6080.6 meta=0.3 in=0.2 exec=850.5 tap=0.0 log=0.3 tot=6931.8 ms\n942| [PROF_SL] b=2048 rows=2048 tbl=0.0 meta=0.3 in=0.1 exec=477.5 tap=0.0 log=0.3 tot=478.2 ms\n949| [PROF_SL] b=2048 rows=2048 tbl=0.0 meta=0.3 in=0.1 exec=560.9 tap=0.0 log=0.3 tot=561.6 ms\n956| [PROF_SL] b=2048 rows=1904 tbl=0.0 meta=0.3 in=0.1 exec=603.1 tap=2.0 log=0.3 tot=605.8 ms\n1015| [PROF_SL] b=2048 rows=2048 tbl=0.0 meta=0.3 in=0.1 exec=452.3 tap=0.0 log=0.3 tot=453.1 ms\n1022| [PROF_SL] b=2048 rows=2048 tbl=0.0 meta=0.3 in=0.1 exec=476.2 tap=0.0 log=0.3 tot=476.9 ms\n1029| [PROF_SL] b=2048 rows=2048 tbl=0.0 meta=0.3 in=0.1 exec=547.7 tap=0.0 log=0.3 tot=548.4 ms\n1036| [PROF_SL] b=2048 rows=1477 tbl=0.0 meta=0.3 in=0.1 exec=529.6 tap=2.0 log=0.2 tot=532.2 ms\n```\n\nWhich candidate does the log support? End the answer with a line RESULT, then exactly these lines:\nCAUSE: <letter>\nLINES: <log line numbers that prove it>\nFIRST_PROMPT_MS: <the first long prompt's chunks, tot summed>\nWITHOUT_ONE_TIME_MS: <that sum less the first chunk's tbl>\nTBL_SHARE_PERCENT: <tbl as a share of the first chunk's tot>"
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "job": "sql_lever_in_force",
+ "kind": "sql",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "Schema and the rows wanted:\n```\nCREATE TABLE releases(name TEXT PRIMARY KEY, model TEXT NOT NULL, state TEXT NOT NULL,\n                      listed_at TEXT NOT NULL, frozen_at TEXT);\nCREATE TABLE switches(release TEXT NOT NULL, key TEXT NOT NULL, value TEXT, set_at TEXT NOT NULL);\nCREATE TABLE register(key TEXT NOT NULL, model TEXT NOT NULL);\n\nThe lever register, kept in SQLite: releases (state 'live', 'candidate' or 'previous'), the BANZ_ switch values each\nrelease snapshots (switches), and the switches the engine reads per model (register). Stamps are ISO 8601 with a zone\nfrom machines in different zones ('2026-12-21T05:00:00-05:00' is '2026-12-21T10:00:00Z'); compare them as moments.\nWanted: one row per distinct (key, model) of register (it may list a pair twice), columns (key, model, state, value,\nrelease), ordered by key, then model.\n- What a release sets: its switches rows, except late ones (set_at after the release's frozen_at; frozen_at NULL is\n  a release still open, all its rows count). Several rows for one key: the one set last holds. When that row's value\n  is NULL the release unsets the key: it does not set it, even if an older row gave a value.\n- Only live and candidate releases set anything; a previous release is only the way back.\n- Among the releases of the pair's model that set the key: live releases first, then candidates, each group by\n  listed_at (earliest first), then by name. The first one wins: state is its state, value its value, release its\n  name. When none sets the key: state 'not judged', value NULL, release NULL.\n```\n\nlever_register.py seed decides which release puts each switch in force (ordered_releases, then apply_release: the first release that sets a switch wins). Write the query that gives the same decision over the SQLite register described above, with its rules for rows. Reply with your reasoning, then the query in one ```sql block: one SQLite SELECT (WITH allowed), no semicolon inside it, read only. It runs on hidden databases with this schema and must return exactly the rows described, in the order described."
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "job": "design_engram_room",
+ "kind": "design",
+ "judge": "keys",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "The decision:\n```\nA gate part boots a second DeepSeek copy on the other four cards while live keeps serving. Both map the\nsame engram table, engram_host_table.bin, 202,758,037,504 B (188.83 GiB); live holds all of it locked (host Mlocked\n198,023,528 kB, of it 198,005,896 kB the table). The part's start was refused: \"the copy would leave 45.3 GiB of\nhost MemAvailable, under the floor of 50.0 GiB\", its holder counting the whole table as new need.\nLimits: (1) the engram floor is 50 GiB of MemAvailable left after the lock (ENGRAM_FLOOR_GIB=50), never lowered;\n(2) live stays up during a gate part; (3) the gate boots a part only when MemAvailable is at least the table bytes\nnobody has pinned yet plus 60 GiB (rel5_gate HOST_FLOOR).\nOptions:\nA) Keep that holder (whole table counted) and retry the start until the room is there.\nB) The same holder with the part's floor set to 45 GiB.\nC) Give the part its own copy of the table on tmpfs (engram_resident stage: needs the table's size plus a\n   150 GiB floor of MemAvailable, then holds the copy).\nD) The shared holder: count only the table pages not yet locked by another holder (Mlocked covers them).\nE) Stop live, start the part with the strict holder, then start live again with the shared one.\n```\n\nPick the option that fits every limit, by arithmetic. Show the numbers for each option. End the answer with a line RESULT, then exactly these lines:\nOPTION: <letter>\nMEM_AVAILABLE_GIB: <MemAvailable now>\nCOUNTED_GIB: <what the chosen option counts against the floor>\nLEAVES_GIB: <MemAvailable left after the chosen option's lock>\nOWN_COPY_NEEDS_GIB: <MemAvailable option C needs>"
+  }
+ ]
+}

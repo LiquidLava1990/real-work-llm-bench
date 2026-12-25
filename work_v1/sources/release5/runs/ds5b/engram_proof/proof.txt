@@ -1,0 +1,15 @@
+not in RAM: locked_elsewhere 0 536870912
+not in RAM (first holder, too little room) old: REFUSED: engram resident hold: the copy would leave 258.7 Gi
+not in RAM (first holder, too little room) new: REFUSED: engram resident hold: the copy would leave 258.7 Gi (counting 0.5 of 0.5 GiB against the floor)
+page cache only: locked_elsewhere 0 536870912
+page cache only old: REFUSED: engram resident hold: the copy would leave 258.1 Gi
+page cache only new: REFUSED: engram resident hold: the copy would leave 258.0 Gi (counting 0.5 of 0.5 GiB against the floor)
+holder A (other container): resident: hold lock of /t/engram_host_table.bin (0.5 GiB), 2 threads
+resident: hold lock 0.5 of 0.5 GiB (100%), 6.06 GB/s, 0.1 s
+resident: resident: 0.50 GiB locked in 0.1 s
+held by A: locked_elsewhere 536870912 536870912
+second holder, A holds the table old: REFUSED: engram resident hold: the copy would leave 258.7 Gi
+second holder, A holds the table new: PASS (counting 0.0 of 0.5 GiB against the floor)
+A gone, page cache left: locked_elsewhere 0 536870912
+A gone, page cache left old: REFUSED: engram resident hold: the copy would leave 258.9 Gi
+A gone, page cache left new: REFUSED: engram resident hold: the copy would leave 258.9 Gi (counting 0.5 of 0.5 GiB against the floor)

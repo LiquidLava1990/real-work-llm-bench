@@ -1,0 +1,16 @@
+{
+ "job": "pool_job_race",
+ "kind": "cpp_fault",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From worker_pool.cpp (the parts involved; the rest is unchanged):\n```cpp\nvoid WorkerPool::run_shares(uint32_t threads, uint32_t chunks, ShareRef fn) {\n    // One thread, or a job started from inside this pool's job (a share or its caller): one share on this thread.\n    // Waiting for run_mu_ there would wait on the job this thread is part of.\n    if (threads <= 1u || inside(this)) {\n        fn.call(fn.ctx, 0u, 0u, chunks);\n        return;\n    }\n    const std::lock_guard<std::mutex> one_job(run_mu_);\n    const Enter                       caller(this);\n    Job job{fn, std::min<uint32_t>(threads, workers() + 1u), chunks, gen_ + 1u};\n    job_ = job;  // published early: a worker uses job_ only after claims_ carries the new generation\n    {\n        const std::lock_guard<std::mutex> lock(mu_);\n        gen_ = job.gen;\n        error_ = nullptr;\n        done_.store(0u, std::memory_order_relaxed);\n        claims_.store(tag(job.gen, 0u), std::memory_order_release);\n    }\n    work_cv_.notify_all();\n    drain(job);  // the caller claims shares until none is left: no share waits on a wake-up\n    std::unique_lock<std::mutex> lock(mu_);\n    wait_done(lock);\n    std::exception_ptr error = std::move(error_);\n    error_                   = nullptr;\n    lock.unlock();\n    if (error) std::rethrow_exception(error);\n}\n\nbool WorkerPool::unclaimed() const noexcept {\n    const uint64_t c = claims_.load(std::memory_order_acquire);\n    return uint32_t(c >> 32u) == job_.gen && uint32_t(c) < job_.shares;\n}\n```\n\nTest run under -fsanitize=thread (it fails):\n```\n=\nWARNING: ThreadSanitizer: data race (pid=7)\n  Write of size 8 at 0x7fffffffe670 by thread T31 (mutexes: write M0):\n    #0 banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef) /w/worker_pool.cpp:72 (a.out+0x4c1a) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)\n    #1 run<(anonymous namespace)::one_run<banz::core::WorkerPool>(banz::core::WorkerPool&, uint32_t, uint64_t)::<lambda(uint32_t, uint32_t, uint32_t)> > banz/core/worker_pool.hpp:61 (a.out+0x9e4b) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)\n    #2 one_run<banz::core::WorkerPool> /w/test.cpp:53 (a.out+0x9e4b)\n    #3 operator() /w/test.cpp:190 (a.out+0xa091) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)\n    #4 __invoke_impl<void, (anonymous namespace)::check_inline_and_turns()::<lambda()> > /usr/include/c++/13/bits/invoke.h:61 (a.out+0xa091)\n    #5 __invoke<(anonymous namespace)::check_inline_and_turns()::<lambda()> > /usr/include/c++/13/bits/invoke.h:96 (a.out+0xa091)\n```\n\nThreadSanitizer stops our worker pool test after a change to run_shares. Find the race and fix it. Reply with the cause, then every function or class you change, each whole, in one ```cpp block (unchanged ones left out)."
+  }
+ ]
+}

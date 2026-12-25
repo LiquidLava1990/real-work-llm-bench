@@ -1,0 +1,9 @@
+FROM python:3.12-bookworm
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      g++ \
+      util-linux \
+    && rm -rf /var/lib/apt/lists/* \
+    && pip install --no-cache-dir pytest
+
+WORKDIR /w

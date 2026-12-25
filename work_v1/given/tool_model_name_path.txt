@@ -1,0 +1,13 @@
+F
+=================================== FAILURES ===================================
+_________ CountTests.test_counts_tokens_and_path_in_core_folders_only __________
+tools/test_check_model_names.py:70: in test_counts_tokens_and_path_in_core_folders_only
+    self.assertEqual(found, {"engine/src/rows.cpp": 4, "engine/src/dsv4_part.cpp": 1, "kernels/src/k.c": 1})
+E   AssertionError: {'engine/src/rows.cpp': 4, 'kernels/src/k.c': 1} != {'engine/src/rows.cpp': 4, 'engine/src/dsv4_part.cpp': 1, 'kernels/src/k.c': 1}
+E   - {'engine/src/rows.cpp': 4, 'kernels/src/k.c': 1}
+E   + {'engine/src/dsv4_part.cpp': 1, 'engine/src/rows.cpp': 4, 'kernels/src/k.c': 1}
+E   ?  +++++++++++++++++++++++++++++++
+=========================== short test summary info ============================
+FAILED tools/test_check_model_names.py::CountTests::test_counts_tokens_and_path_in_core_folders_only
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed in 0.02s

@@ -1,0 +1,16 @@
+{
+ "job": "lever_env_forms",
+ "kind": "test_repair",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From tools/lever_register.py (the functions involved; the rest of the file is unchanged):\n```python\ndef parse_env_text(text: str) -> dict[str, str]:\n    \"\"\"BANZ_ settings of an env file or wrapper: export X=v, X=v, X=\"${X:-v}\"; the last line wins.\"\"\"\n    out: dict[str, str] = {}\n    for line in text.splitlines():\n        match = ENV_LINE.match(line)\n        if not match:\n            continue\n        value = match.group(2).split(\" #\", 1)[0].strip()\n        if len(value) >= 2 and value[0] == value[-1] and value[0] in \"\\\"'\":\n            value = value[1:-1]\n        default = ENV_DEFAULT.match(value)\n        out[match.group(1)] = default.group(2) if default else value\n    return out\n```\n\nFrom tools/test_lever_register.py (the changed test):\n```python\nclass EnvFileTests(unittest.TestCase):\n    def test_env_lines(self) -> None:\n        text = ('# c\\nexport BANZ_A=1\\nBANZ_B=\"${BANZ_B:-2}\"\\nBANZ_A=3\\nOTHER=4\\n  export BANZ_C=\"x y\"\\n'\n                'BANZ_D=${BANZ_D:-on}  # tail\\n: \"${BANZ_E:=7}\"\\nBANZ_F=\"keep #this\"  # note\\nunset BANZ_A\\n'\n                \"export BANZ_G='a b' # q\\n\")\n        self.assertEqual(reg.parse_env_text(text), {\"BANZ_B\": \"2\", \"BANZ_C\": \"x y\", \"BANZ_D\": \"on\", \"BANZ_E\": \"7\",\n                                                    \"BANZ_F\": \"keep #this\", \"BANZ_G\": \"a b\"})\n```\n\nTest run (it fails):\n```\nE   +  'BANZ_E': '7',\nE   -  'BANZ_F': '\"keep',\nE   ?             -\nE   \nE   +  'BANZ_F': 'keep #this',\nE   ?                 ++++++\nE   \nE      'BANZ_G': 'a b'}\nFAILED tools/test_lever_register.py::EnvFileTests::test_env_lines - Assertion...\n```\n\nOur release env files now use two more shell forms and quoted values with a # inside; test_env_lines in test_lever_register.py was extended for them and fails. Make the module pass it without breaking the other tests. Reply with the cause, then every function you change, each whole, in one ```python block (unchanged functions left out)."
+  }
+ ]
+}

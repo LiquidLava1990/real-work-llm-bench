@@ -1,0 +1,114 @@
+{
+ "job": "tool_openai_calls",
+ "kind": "tooluse",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result. Use the tools to read files and run tests."
+  },
+  {
+   "role": "user",
+   "content": "Tests of tools/dsv41_serve/sse_check.py fail after the last merge. Find the real cause (not necessarily where the error shows) and fix it there without breaking the other tests. Reply with the cause, then every function you change, each whole, in one ```python block (unchanged functions left out)."
+  },
+  {
+   "role": "assistant",
+   "content": "Running the failing tests first.",
+   "tool_calls": [
+    {
+     "id": "call_1",
+     "type": "function",
+     "function": {
+      "name": "run_tests",
+      "arguments": "{\"select\": [\"tools/dsv41_serve/test_sse_check.py\", \"tools/dsv41_serve/test_report.py\"]}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_1",
+   "content": "tools/dsv41_serve/test_report.py:27: in test_two_parallel_tool_calls_in_pieces\nE   TypeError: '<' not supported between instances of 'int' and 'str'\nFAILED tools/dsv41_serve/test_report.py::test_two_parallel_tool_calls_in_pieces"
+  },
+  {
+   "role": "assistant",
+   "content": "Reading tools/dsv41_serve/sse_check.py.",
+   "tool_calls": [
+    {
+     "id": "call_2",
+     "type": "function",
+     "function": {
+      "name": "read_file",
+      "arguments": "{\"path\": \"tools/dsv41_serve/sse_check.py\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_2",
+   "content": "def _openai_chunk(res, calls, obj):\n    if \"error\" in obj:\n        raise StreamError(\"in-stream error: %s\" % json.dumps(obj)[:300])\n    for choice in obj.get(\"choices\") or []:\n        delta = choice.get(\"delta\") or {}\n        res.text += delta.get(\"content\") or \"\"\n        res.reasoning += delta.get(\"reasoning_content\") or delta.get(\"reasoning\") or \"\"\n        for tc in delta.get(\"tool_calls\") or []:\n            slot = calls.setdefault(tc.get(\"id\", len(calls)), {\"name\": \"\", \"arguments\": \"\"})\n            fn = tc.get(\"function\") or {}\n            slot[\"name\"] += fn.get(\"name\") or \"\"\n            slot[\"arguments\"] += fn.get(\"arguments\") or \"\"\n        if choice.get(\"finish_reason\"):\n            if res.stop_reason:\n                raise StreamError(\"finish_reason sent twice\")\n            res.stop_reason = choice[\"finish_reason\"]\n    usage = obj.get(\"usage\")\n    if usage:\n        if not (_is_int(usage.get(\"prompt_tokens\")) and _is_int(usage.get(\"completion_tokens\"))):\n            raise StreamError(\"usage tokens are not non-negative integers: %r\" % usage)\n        res.input_tokens, res.output_tokens = usage[\"prompt_tokens\"], usage[\"completion_tokens\"]\n"
+  },
+  {
+   "role": "assistant",
+   "content": "Reading tools/dsv41_serve/test_report.py.",
+   "tool_calls": [
+    {
+     "id": "call_3",
+     "type": "function",
+     "function": {
+      "name": "read_file",
+      "arguments": "{\"path\": \"tools/dsv41_serve/test_report.py\"}"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "call_3",
+   "content": "import json\nimport os\nimport sys\n\nsys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))\nfrom sse_check import check_openai\n\n\ndef chunk(obj):\n    return [\"data: %s\" % json.dumps(obj), \"\"]\n\n\ndef call(index, arguments, ident=None, name=None):\n    tc = {\"index\": index, \"function\": {\"arguments\": arguments}}\n    tc |= {\"id\": ident, \"type\": \"function\"} if ident else {}\n    tc[\"function\"] |= {\"name\": name} if name else {}\n    return tc\n\n\ndef test_two_parallel_tool_calls_in_pieces():\n    lines = chunk({\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [call(0, \"\", \"call_a\", \"read_file\"),\n                                                                      call(1, \"\", \"call_b\", \"run_tests\")]}}]})\n    for tc in (call(0, '{\"path\": '), call(1, '{\"select\": [\"tests/a.py\"]}'), call(0, '\"engine/src/core/x.cpp\"}')):\n        lines += chunk({\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [tc]}}]})\n    lines += chunk({\"choices\": [{\"index\": 0, \"delta\": {}, \"finish_reason\": \"tool_calls\"}]})\n    lines += chunk({\"choices\": [], \"usage\": {\"prompt_tokens\": 50, \"completion_tokens\": 20}})\n    res = check_openai(lines + [\"data: [DONE]\", \"\"])\n    assert res.tool_calls == [{\"name\": \"read_file\", \"input\": {\"path\": \"engine/src/core/x.cpp\"}},\n                              {\"name\": \"run_tests\", \"input\": {\"select\": [\"tests/a.py\"]}}]\n"
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "read_file",
+    "description": "Read a file of the repository.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "path": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "path"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "run_tests",
+    "description": "Run pytest on the given node ids and return its output.",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "select": {
+       "type": "array",
+       "items": {
+        "type": "string"
+       }
+      }
+     },
+     "required": [
+      "select"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+=
+WARNING: ThreadSanitizer: data race (pid=7)
+  Write of size 8 at 0x7fffffffe670 by thread T31 (mutexes: write M0):
+    #0 banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef) /w/worker_pool.cpp:72 (a.out+0x4c1a) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #1 run<(anonymous namespace)::one_run<banz::core::WorkerPool>(banz::core::WorkerPool&, uint32_t, uint64_t)::<lambda(uint32_t, uint32_t, uint32_t)> > banz/core/worker_pool.hpp:61 (a.out+0x9e4b) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #2 one_run<banz::core::WorkerPool> /w/test.cpp:53 (a.out+0x9e4b)
+    #3 operator() /w/test.cpp:190 (a.out+0xa091) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #4 __invoke_impl<void, (anonymous namespace)::check_inline_and_turns()::<lambda()> > /usr/include/c++/13/bits/invoke.h:61 (a.out+0xa091)
+    #5 __invoke<(anonymous namespace)::check_inline_and_turns()::<lambda()> > /usr/include/c++/13/bits/invoke.h:96 (a.out+0xa091)
+    #6 _M_invoke<0> /usr/include/c++/13/bits/std_thread.h:292 (a.out+0xa091)
+    #7 operator() /usr/include/c++/13/bits/std_thread.h:299 (a.out+0xa091)
+    #8 _M_run /usr/include/c++/13/bits/std_thread.h:244 (a.out+0xa091)
+    #9 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+
+  Previous read of size 4 at 0x7fffffffe670 by thread T20 (mutexes: write M1):
+    #0 banz::core::WorkerPool::unclaimed() const /w/worker_pool.cpp:108 (a.out+0x3f6a) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #1 operator() /w/worker_pool.cpp:97 (a.out+0x48b6) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #2 wait<banz::core::WorkerPool::worker_loop(uint32_t)::<lambda()> > /usr/include/c++/13/condition_variable:104 (a.out+0x48b6)
+    #3 banz::core::WorkerPool::worker_loop(unsigned int) /w/worker_pool.cpp:97 (a.out+0x48b6)
+    #4 operator() /w/worker_pool.cpp:44 (a.out+0x4a87) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #5 __invoke_impl<void, banz::core::WorkerPool::WorkerPool(uint32_t, Hooks)::<lambda()> > /usr/include/c++/13/bits/invoke.h:61 (a.out+0x4a87)
+    #6 __invoke<banz::core::WorkerPool::WorkerPool(uint32_t, Hooks)::<lambda()> > /usr/include/c++/13/bits/invoke.h:96 (a.out+0x4a87)
+    #7 _M_invoke<0> /usr/include/c++/13/bits/std_thread.h:292 (a.out+0x4a87)
+    #8 operator() /usr/include/c++/13/bits/std_thread.h:299 (a.out+0x4a87)
+    #9 _M_run /usr/include/c++/13/bits/std_thread.h:244 (a.out+0x4a87)
+    #10 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+
+  Location is stack of main thread.
+
+  Location is global '<null>' at 0x000000000000 ([stack]+0x20670)
+
+  Mutex M0 (0x7fffffffe5b0) created at:
+    #0 pthread_mutex_lock ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1341 (libtsan.so.2+0x59a13) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 __gthread_mutex_lock /usr/include/x86_64-linux-gnu/c++/13/bits/gthr-default.h:749 (a.out+0x4b48) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #2 std::mutex::lock() /usr/include/c++/13/bits/std_mutex.h:113 (a.out+0x4b48)
+    #3 std::lock_guard<std::mutex>::lock_guard(std::mutex&) /usr/include/c++/13/bits/std_mutex.h:249 (a.out+0x4b48)
+    #4 banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef) /w/worker_pool.cpp:69 (a.out+0x4b48)
+    #5 run<(anonymous namespace)::one_run<banz::core::WorkerPool>(banz::core::WorkerPool&, uint32_t, uint64_t)::<lambda(uint32_t, uint32_t, uint32_t)> > banz/core/worker_pool.hpp:61 (a.out+0x9e4b) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #6 one_run<banz::core::WorkerPool> /w/test.cpp:53 (a.out+0x9e4b)
+    #7 operator() /w/test.cpp:190 (a.out+0xa091) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #8 __invoke_impl<void, (anonymous namespace)::check_inline_and_turns()::<lambda()> > /usr/include/c++/13/bits/invoke.h:61 (a.out+0xa091)
+    #9 __invoke<(anonymous namespace)::check_inline_and_turns()::<lambda()> > /usr/include/c++/13/bits/invoke.h:96 (a.out+0xa091)
+    #10 _M_invoke<0> /usr/include/c++/13/bits/std_thread.h:292 (a.out+0xa091)
+    #11 operator() /usr/include/c++/13/bits/std_thread.h:299 (a.out+0xa091)
+    #12 _M_run /usr/include/c++/13/bits/std_thread.h:244 (a.out+0xa091)
+    #13 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+
+  Mutex M1 (0x7fffffffe5d8) created at:
+    #0 pthread_mutex_lock ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1341 (libtsan.so.2+0x59a13) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 __gthread_mutex_lock /usr/include/x86_64-linux-gnu/c++/13/bits/gthr-default.h:749 (a.out+0x486c) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #2 std::mutex::lock() /usr/include/c++/13/bits/std_mutex.h:113 (a.out+0x486c)
+    #3 std::unique_lock<std::mutex>::lock() /usr/include/c++/13/bits/unique_lock.h:141 (a.out+0x486c)
+    #4 std::unique_lock<std::mutex>::unique_lock(std::mutex&) /usr/include/c++/13/bits/unique_lock.h:71 (a.out+0x486c)
+    #5 banz::core::WorkerPool::worker_loop(unsigned int) /w/worker_pool.cpp:96 (a.out+0x486c)
+    #6 operator() /w/worker_pool.cpp:44 (a.out+0x4a87) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #7 __invoke_impl<void, banz::core::WorkerPool::WorkerPool(uint32_t, Hooks)::<lambda()> > /usr/include/c++/13/bits/invoke.h:61 (a.out+0x4a87)
+    #8 __invoke<banz::core::WorkerPool::WorkerPool(uint32_t, Hooks)::<lambda()> > /usr/include/c++/13/bits/invoke.h:96 (a.out+0x4a87)
+    #9 _M_invoke<0> /usr/include/c++/13/bits/std_thread.h:292 (a.out+0x4a87)
+    #10 operator() /usr/include/c++/13/bits/std_thread.h:299 (a.out+0x4a87)
+    #11 _M_run /usr/include/c++/13/bits/std_thread.h:244 (a.out+0x4a87)
+    #12 <null> <null> (libstdc++.so.6+0xecdb3) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+
+  Thread T31 (tid=48, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x5ac1a) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xeceb0) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+    #2 check_inline_and_turns /w/test.cpp:193 (a.out+0xced3) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #3 main /w/test.cpp:407 (a.out+0xf289) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+
+  Thread T20 (tid=37, running) created by main thread at:
+    #0 pthread_create ../../../../src/libsanitizer/tsan/tsan_interceptors_posix.cpp:1022 (libtsan.so.2+0x5ac1a) (BuildId: 2a13a7710e361d06f7babbea53065ca2be93f738)
+    #1 std::thread::_M_start_thread(std::unique_ptr<std::thread::_State, std::default_delete<std::thread::_State> >, void (*)()) <null> (libstdc++.so.6+0xeceb0) (BuildId: 753c6c8608b61d4e67be8f0c890e03e0aa046b8b)
+    #2 check_inline_and_turns /w/test.cpp:178 (a.out+0xcd18) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+    #3 main /w/test.cpp:407 (a.out+0xf289) (BuildId: b24ef8d7ffd0019358336edff09177156926a77f)
+
+SUMMARY: ThreadSanitizer: data race /w/worker_pool.cpp:72 in banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef)
+==================

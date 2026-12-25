@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+work_v1/scratch/
+work_v1_long/scratch/
+bench_result*.json
+*.tmp

@@ -1,0 +1,16 @@
+{
+ "job": "log_allreduce_hang",
+ "kind": "log",
+ "judge": "keys",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "What we know:\n```\nRanks 0 to 3 (one a card) run every step together; an all-reduce waits for all four. The plan line\n\"[INFO] dsv41 compact_moe_mme: enabled\" comes from rank 0 alone, in the step prepare, before the first\nall-reduce. A rank whose step fails prints its own \"[ERROR] rank N batched step\" line; a KSOB wait leaves on\nany rank's abort. The step that died (a 73-token prompt) passed in the first pass.\nCandidates:\nA) Rank 2's NIC or link failed: it timed out and is the origin of the abort.\nB) The ranks were out of step: one had issued one collective more than the others.\nC) Rank 0 never reached the all-reduce: a silent host-side wait after its step prepare.\nD) The 73 rows did not fit the 96-row bucket and the launch was cut short.\nE) Host memory ran short (the engram table lock) and stalled every rank.\n```\n\nrunner_ds8u_r3bq6.log, the end (line numbers of the file):\n```\n1878| [INFO] dsv41 compact_moe_mme: enabled (rows=96, M_exp=8, L=96, cap=768 vs dense=9216, layers=40, dtype=FP8_143, unpack=fast5_swz, dual_mme=on/on, quad_sram=1/1, tight_m=on[mask=0x7f,dual=0x7f/0x7f], fixed_chain=lazy, tail_scr=0, fused_mid=1, fused_gat=1, pair_unpack=1/1, rmw3op=0(max_m=64), hot_fp8=5/96[per_layer], small_m8=1, arc_wave=1, eplb=off)\n1879| [ERROR] Dsv41KsobAllReduce: timed out after 30000ms in RS+AG dst_va exchange (rank=2 bank=4 seq=27281)\n1881| [ERROR] rank 1 batched step of 73 rows (scheduler bucket 0, launches of up to 2048 rows, unpack_sram): launch 1 of 1 (73 rows in the 96 row bucket): live step: collective_cb(NIC) failed for mixer_allreduce: Dsv41KsobAllReduce: peer rank aborted (origin_rank=2): Dsv41KsobAllReduce: timed out after 30000ms in RS+AG dst_va exchange (rank=2 bank=4 seq=27281)\n1882| [ERROR] rank 3 batched step of 73 rows (scheduler bucket 0, launches of up to 2048 rows, unpack_sram): launch 1 of 1 (73 rows in the 96 row bucket): live step: collective_cb(NIC) failed for mixer_allreduce: Dsv41KsobAllReduce: peer rank aborted (origin_rank=2): Dsv41KsobAllReduce: timed out after 30000ms in RS+AG dst_va exchange (rank=2 bank=4 seq=27281)\n```\n\nWhich candidate does the evidence in the log support? Explain why the others do not fit. End the answer with a line RESULT, then exactly these lines:\nCAUSE: <letter>\nSTUCK_RANK: <the rank that held the step>\nLINES: <the log line numbers that prove it, comma separated>"
+  }
+ ]
+}

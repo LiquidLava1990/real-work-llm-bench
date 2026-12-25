@@ -1,0 +1,16 @@
+{
+ "job": "sql_law_table",
+ "kind": "sql",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "Schema and the rows wanted:\n```\nCREATE TABLE builds(build_id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE sessions(session_id INTEGER PRIMARY KEY, build_id INTEGER NOT NULL, prompts TEXT NOT NULL,\n                      started_at TEXT NOT NULL, closed_at TEXT);\nCREATE TABLE rounds(session_id INTEGER NOT NULL, chats INTEGER NOT NULL, round_no INTEGER NOT NULL, agg_tps REAL,\n                    logged_at TEXT NOT NULL);\n\nEvery bench session of a build writes one row per round of one chat count into rounds. Stamps are ISO 8601 with a\nzone, written by machines in different zones: '2026-12-24T01:00:00-05:00', '2026-12-24T06:00:00Z' and\n'2026-12-24T06:00:00+00:00' are the same moment. Wanted: the law table, one row for every build in builds and every\nlaw count 1, 2, 4, 8, 12, 16 (24 and other counts are not part of it), columns (name, chats, tok_s), ordered by name,\nthen chats.\n- The session of a build: among its sessions with prompts exactly 'work_v1' and closed_at not NULL (a session without\n  closed_at is still running), the one that started last in real time; on the same moment the higher session_id.\n- Its rounds: rows logged after closed_at (real time) are late and do not count; logged exactly at closed_at counts.\n- A round (session, chats, round_no) logged more than once: the row logged last holds, even when its agg_tps is\n  NULL. A round whose holding row has agg_tps NULL failed and is left out.\n- tok_s: the median of the agg_tps of the rounds left (the mean of the middle two for an even number), ROUND(x, 2).\n  A count with no round left, or a build with no session, still gets its row, tok_s NULL (shown as missing).\n```\n\nThe comparison of the four inference builds reads this SQLite report. Write the query that makes the law table described above. Reply with your reasoning, then the query in one ```sql block: one SQLite SELECT (WITH allowed), no semicolon inside it, read only. It runs on hidden databases with this schema and must return exactly the rows described, in the order described."
+  }
+ ]
+}

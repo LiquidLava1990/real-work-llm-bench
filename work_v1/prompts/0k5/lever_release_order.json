@@ -1,0 +1,16 @@
+{
+ "job": "lever_release_order",
+ "kind": "fix_cross",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From tools/lever_register.py (the functions involved; the rest of the file is unchanged):\n```python\ndef apply_release(entry: dict, rel: dict, live_value: str | None) -> None:\n    \"\"\"A live release makes the switch live at its value; a candidate release only where it differs from live.\n    Live releases come first and the first release that sets a switch wins.\"\"\"\n    value = rel[\"switches\"][entry[\"name\"]]\n    state = \"live\" if rel[\"state\"] == \"live\" or live_value == value else \"candidate\"\n    status = entry[\"status\"].setdefault(rel[\"model\"], blank_status())\n    if status[\"state\"] in (\"live\", \"candidate\"):\n        return\n    entry[\"status\"][rel[\"model\"]] = {\"state\": state, \"value\": value, \"reason\": f\"set by release {rel['name']}\",\n                                     \"web\": status.get(\"web\", [])}\n    entry[\"judged\"] = \"release\"\n\n\ndef ordered_releases(releases: list[dict]) -> list[dict]:\n    \"\"\"Live first, then candidates; a previous release (kept as the way back) sets nothing.\"\"\"\n    current = [r for r in releases if r[\"state\"] in (\"live\", \"candidate\")]\n    return sorted(current, key=lambda r: 0 if r[\"state\"] == \"candidate\" else 1)\n```\n\nTest run (it fails):\n```\ntools/test_lever_register.py:153: in test_seed_marks_release_switches\nE   AssertionError: 'a1' not found in 'set by release a2'\nFAILED tools/test_lever_register.py::SeedTests::test_seed_marks_release_switches\n```\n\nThis test fails on our tree. The test is right. Find the real cause (it is not necessarily in the function that raises or returns the wrong value) and fix it there, without breaking the other tests of the module. Reply with the cause, then every function you change, each whole, in one ```python block (unchanged functions left out)."
+  }
+ ]
+}

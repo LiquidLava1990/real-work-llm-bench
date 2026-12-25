@@ -1,0 +1,64 @@
+==ERROR: AddressSanitizer: stack-use-after-return on address 0x7e587fb09120 at pc 0x566dc23b792c bp 0x7ffc7d132e90 sp 0x7ffc7d132e80
+READ of size 8 at 0x7e587fb09120 thread T0
+    #0 0x566dc23b792b in inside /w/worker_pool.cpp:24
+    #1 0x566dc23b792b in banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef) /w/worker_pool.cpp:65
+    #2 0x566dc23c80ed in run<(anonymous namespace)::one_run<banz::core::WorkerPool>(banz::core::WorkerPool&, uint32_t, uint64_t)::<lambda(uint32_t, uint32_t, uint32_t)> > banz/core/worker_pool.hpp:61
+    #3 0x566dc23c80ed in one_run<banz::core::WorkerPool> /w/test.cpp:53
+    #4 0x566dc23cfd7c in check_inline_and_turns /w/test.cpp:186
+    #5 0x566dc23d9923 in main /w/test.cpp:407
+    #6 0x7e5881aaa1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #7 0x7e5881aaa28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #8 0x566dc23b4c24 in _start (/w/a.out+0x5c24) (BuildId: e888a23d60714e7edc0559ccd4effde8d13dc51d)
+
+Address 0x7e587fb09120 is located in stack of thread T0 at offset 288 in frame
+    #0 0x566dc23b70b9 in banz::core::WorkerPool::run_shares(unsigned int, unsigned int, banz::core::WorkerPool::ShareRef) /w/worker_pool.cpp:62
+
+  This frame has 13 object(s):
+    [32, 40) 'one_job' (line 69)
+    [64, 72) 'lock' (line 73)
+    [96, 104) '<unknown>'
+    [128, 136) 'error' (line 84)
+    [160, 168) '<unknown>'
+    [192, 200) '<unknown>'
+    [224, 232) '<unknown>'
+    [256, 264) '<unknown>'
+    [288, 304) 'caller' (line 70) <== Memory access at offset 288 is inside this variable
+    [320, 336) 'lock' (line 82)
+    [352, 368) 'fn' (line 62)
+    [384, 416) 'job' (line 71)
+    [448, 480) '<unknown>'
+HINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork
+      (longjmp and C++ exceptions *are* supported)
+SUMMARY: AddressSanitizer: stack-use-after-return /w/worker_pool.cpp:24 in inside
+Shadow bytes around the buggy address:
+  0x7e587fb08e80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7e587fb08f00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7e587fb08f80: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x7e587fb09000: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7e587fb09080: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+=>0x7e587fb09100: f5 f5 f5 f5[f5]f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7e587fb09180: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7e587fb09200: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7e587fb09280: f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5 f5
+  0x7e587fb09300: f5 f5 f5 f5 f5 f5 f5 f5 00 00 00 00 00 00 00 00
+  0x7e587fb09380: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==7==ABORTING

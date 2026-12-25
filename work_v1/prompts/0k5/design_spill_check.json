@@ -1,0 +1,16 @@
+{
+ "job": "design_spill_check",
+ "kind": "design",
+ "judge": "keys",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "The decision:\n```\nThe release gate's spill check (rel5_curve spill) reads N distinct long prefixes of C tokens one after\nanother, then asks the first chat again: its chat memory must come back from host memory, so it must have left\nthe core pool by then. Numbers of the 24 place release and of the live run:\n- core pool 1,638,400 tokens shared by all chats; one chat holds at most KV_TOKENS = 262,144 tokens\n  (places24.parts: MAX_SEQS=24 KV_TOKENS=262144 BANZ_DSV41_KV_POOL_TOKENS=1638400);\n- each read writes up to 400 tokens (max_tokens 400);\n- cold read speed 34,562 tokens in 10.666 s; 1 chat writing speed 102.1 tok/s (runs/ds5b/post/post.txt);\n- the spill run has 3,600 s (rel5_gate CURVE_TIMEOUT_S[\"spill\"]).\nLimits: (1) C + 400 <= 262,144; (2) the N - 1 later chats alone must hold more than the pool:\n(N - 1) x C > 1,638,400; (3) the N reads, each its C tokens at the cold read speed plus 400 written tokens at\nthe 1 chat speed, finish inside 3,600 s.\nOptions (N x C): A) 8 x 230,000  B) 8 x 262,000  C) 12 x 145,000  D) 900 x 1,900  E) 24 x 72,000\n```\n\nPick the option that fits every limit, by arithmetic. Show the numbers for each option. End the answer with a line RESULT, then exactly these lines:\nOPTION: <letter>\nLATER_TOKENS: <(N - 1) x C of the chosen option>\nREAD_S: <the chosen option's reading time in s>\nTOTAL_S: <its reading plus writing time in s>"
+  }
+ ]
+}

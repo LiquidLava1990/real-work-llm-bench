@@ -1,0 +1,15 @@
+..F
+=================================== FAILURES ===================================
+______________________ test_two_choices_finish_once_each _______________________
+tools/dsv41_serve/test_sse_check.py:75: in test_two_choices_finish_once_each
+    res = check_openai(lines + ["data: [DONE]", ""])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/dsv41_serve/sse_check.py:145: in check_openai
+    _openai_chunk(res, calls, obj)
+tools/dsv41_serve/sse_check.py:126: in _openai_chunk
+    raise StreamError("finish_reason sent twice")
+E   sse_check.StreamError: finish_reason sent twice
+=========================== short test summary info ============================
+FAILED tools/dsv41_serve/test_sse_check.py::test_two_choices_finish_once_each
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 2 passed in 0.04s

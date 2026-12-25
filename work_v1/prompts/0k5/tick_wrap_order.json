@@ -1,0 +1,16 @@
+{
+ "job": "tick_wrap_order",
+ "kind": "fix_cross",
+ "judge": "run",
+ "length": "0k5",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a coding agent on our inference engine repository (Python tools, C++ engine, SQLite reports). Work only from the files, logs and tool results in this chat. Think it through, then answer in 500 to 1,500 tokens: first the cause or reasoning in a few short paragraphs, then the code or the result."
+  },
+  {
+   "role": "user",
+   "content": "From tools/ds_tick_breakdown.py (the functions involved; the rest of the file is unchanged):\n```python\ndef unwrap(tick: int, ref: int) -> int:\n    \"\"\"32-bit tick counter wraps every 86 s; place `tick` within 2^31 ticks of `ref`.\"\"\"\n    return ref + ((tick - ref) & MASK)\n\n\ndef load_rank(path: Path, symbols: dict) -> list:\n    \"\"\"Ops that ran (non-zero stamps) on one card, sorted by start, ticks unwrapped against the first op.\"\"\"\n    rows = []\n    with path.open(newline=\"\") as f:\n        for row in csv.reader(f):\n            if len(row) not in (8, 9):\n                raise ValueError(f\"{path}: expected 8 or 9 fields, got {len(row)}\")\n            if row[6] != \"0\" or row[7] != \"0\":\n                rows.append(row)\n    if not rows:\n        return []\n    ref = min(int(r[6]) for r in rows if r[6] != \"0\")\n    ops = []\n    for _, module, seg, index, raw, lane, start, stop, *mask in rows:\n        rank = int(module)\n        begin = unwrap(int(start), ref)\n        name = symbols.get((rank, raw), raw) if raw.startswith(\"TPC_\") else raw\n        bits = int(mask[0], 16) if mask else 1 << int(lane)\n        ops.append(Op(rank, int(seg), int(index), raw, name, int(lane), begin, unwrap(int(stop), begin), bits))\n    return sorted(ops, key=lambda o: (o.start, o.segment, o.index))\n```\n\nTest run (it fails):\n```\nE   AssertionError: Tuples differ: ('ROCE_AR_0', 510, 800) != ('k_norm', 0, 100)\nE   \nE   First differing element 0:\nE   'ROCE_AR_0'\nE   'k_norm'\nE   \nE   - ('ROCE_AR_0', 510, 800)\nE   + ('k_norm', 0, 100)\nFAILED tests/test_ds_tick_breakdown.py::BreakdownTest::test_clocks_align_on_allreduce_ends\n```\n\nThis test fails on our tree. The test is right. Find the real cause (it is not necessarily in the function that raises or returns the wrong value) and fix it there, without breaking the other tests of the module. Reply with the cause, then every function you change, each whole, in one ```python block (unchanged functions left out)."
+  }
+ ]
+}
